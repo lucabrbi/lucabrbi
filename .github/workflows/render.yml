@@ -1,9 +1,9 @@
-# Redraws the profile artwork whenever render.py changes
+# Redraws the profile artwork whenever the Python files change
 name: Render artwork
 on:
   push:
     branches: [main]
-    paths: [render.py, .github/workflows/render.yml]
+    paths: ['*.py', .github/workflows/render.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,11 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q numpy pillow
-      - run: /tmp/v/bin/python render.py
+      - run: /tmp/v/bin/python panels.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add banner.svg horn.jpg lattice.jpg
+          git add -A -- '*.svg' '*.jpg'
           git diff --cached --quiet && exit 0
           git commit -m "Render artwork"
           git pull --rebase
