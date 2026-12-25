@@ -1,4 +1,4 @@
-# Draws banner.svg, horn.jpg and lattice.jpg. Needs numpy and pillow.
+# Draws banner.svg and lattice.jpg. Needs numpy and pillow.
 import base64, io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -145,40 +145,14 @@ open('banner.svg', 'w').write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBo
 <text x="64" y="232" {SANS} font-size="32" fill="#fff">Filmmaker in London.</text><text x="64" y="270" {SANS} font-size="32" fill="#fff">Also builds software.</text>
 <g {MONO}>{rows}<text x="64" y="516" fill="#8f8f8f">Double Gauss lens, {efl:.0f} mm, ray traced</text></g></g></svg>''')
 
-# goat horn: a curved, hollow, tapering tube
-def horn():
-    w, h = 1200, 600
-    t = np.linspace(0, 1, 420); a = 3.0 - 2.75 * t
-    R = 300 + 60 * t
-    cx, cy = 560 + R * np.cos(a) * 1.15, 130 + R * np.sin(a)
-    out = 10 + 105 * t ** 1.7
-    gx, gy = np.meshgrid(np.arange(w), np.arange(h)); best = np.zeros((h, w)); inn = best.copy()
-    for i in range(420):
-        d2 = (gx - cx[i]) ** 2 + (gy - cy[i]) ** 2
-        rib = 1 + .035 * np.sin(i * .62)
-        best = np.maximum(best, ((out[i] * rib) ** 2 - d2).clip(0))
-        inn = np.maximum(inn, ((out[i] * .86 - 3) ** 2 - d2).clip(0))
-    tx, ty = cx[-1] - cx[-9], cy[-1] - cy[-9]; L = np.hypot(tx, ty)
-    s = ((gx - cx[-1]) * tx + (gy - cy[-1]) * ty) / L; near = (gx - cx[-1]) ** 2 + (gy - cy[-1]) ** 2 < 150 ** 2
-    p = best ** .5 - inn ** .5 * .93
-    p[near & (s > 0)] = 0
-    p[near & (s <= 0) & (s > -11) & (best > 0)] += 24
-    return p, (cx[-1], cy[-1], np.degrees(np.arctan2(ty, tx)))
-def sheet(im, name, glow=None, waves=None):
+def sheet(im, name, glow=None):
     im = im.convert('RGB'); d = ImageDraw.Draw(im, 'RGBA'); w, h = im.size
-    if waves:
-        x, y, a = waves
-        for k in range(5):
-            q = 150 + k * 62
-            for j in range(-46, 46, 2 if k else 1): d.arc([x - q, y - q, x + q, y + q], a + j, a + j + 1.1, (255, 255, 255, 235 - k * 42), 2)
     for x in range(50, w, 100):
         for y in range(50, h, 100): d.line([x - 6, y, x + 6, y], (255, 255, 255, 55)); d.line([x, y - 6, x, y + 6], (255, 255, 255, 55))
     if glow:
         gx, gy = np.meshgrid(np.arange(w), np.arange(h)); q = np.exp(-((gx - glow[0]) ** 2 + (gy - glow[1]) ** 2) / glow[2] ** 2)[..., None]
         im = Image.fromarray((np.asarray(im, float) + q * [255, 150, 80]).clip(0, 255).astype('uint8'))
     open(name, 'wb').write(jpg(im, 88))
-p, mouth = horn()
-sheet(film(p, .02), 'horn.jpg', (*mouth[:2], 60), mouth)
 
 # lattice: a block of space cut into a grid, one square lit
 w, h, n = 1200, 600, 5

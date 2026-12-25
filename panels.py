@@ -105,15 +105,12 @@ art = glow(330, 220, 92) + f'<g fill="none" stroke="#fff" stroke-linecap="round"
 panel('massgap', 'The Mass Gap Experiment', ['Five AI agents attack one of the', 'Millennium Prize Problems. It isn’t a', 'solution. It’s a record of how far they', 'got and what stopped them.'],
       [('Result', 'Lattice only, 0 &lt; β ≤ 0.90'), ('Reviewed', 'Not by a human expert')], art, 440, 'translate(580 0)', 'translate(-10 278)', 800)
 
-# goat horn, with the sound leaving it
-hx, hy, ha = [v for v in mouth]
-f = film(horn()[0], .02); k = 700 / 1200
-art = f'<image width="700" height="350" y="60" href="{uri(f.resize((1050, 525), Image.LANCZOS), 88)}"/>' + glow(hx * k, hy * k + 60, 62, 3)
-for i in range(4):
-    c1, s1, c2, s2 = [fn(np.radians(ha + v)) for v in (-42, 42) for fn in (np.cos, np.sin)]
-    arc = lambda r: f'M{hx * k + r * c1:.1f} {hy * k + 60 + r * s1:.1f}A{r} {r} 0 0 1 {hx * k + r * c2:.1f} {hy * k + 60 + r * s2:.1f}'
-    a0, a1 = 70 + i * 60, 130 + i * 60
-    art += f'<path fill="none" stroke="#fff" stroke-width="2" stroke-opacity="{.85 - i * .22:.2f}" {"" if i == 0 else """stroke-dasharray="4 6" """}d="{arc(a0)}">{loop("d", [arc(a0), arc(a1)], 2.4)}{loop("stroke-opacity", [round(.85 - i * .22, 2), round(max(0, .63 - i * .22), 2)], 2.4)}</path>'
-panel('horns', 'Global Horns', ['A Minecraft server mod. Blow a goat', 'horn and everyone hears it, at any', 'distance and in any dimension.'],
-      [('Minecraft', '1.21.11'), ('Loader', 'Fabric, server side only')], art, 440, 'translate(560 0)', 'translate(-20 240)', 740)
-for q in ('horn.jpg', 'lattice.jpg'): Path(q).unlink(missing_ok=True)
+# privacy screen: the laptop from the repo, on black. Only the dark tones lose their teal, so whites stay white
+im = np.asarray(get('privacy-screen/main/docs/img/scene-laptop.jpg').convert('RGB').resize((1280, 800), Image.LANCZOS).crop((0, 60, 1280, 800)), float)
+ramp = lambda n, a, b: np.minimum((np.arange(n) / a).clip(0, 1), ((n - 1 - np.arange(n)) / b).clip(0, 1)) ** 1.5
+fade = (ramp(740, 60, 24)[:, None] * ramp(1280, 420, 50))[..., None]
+im = 5 + (im - np.array([20, 40, 44]) * (1 - im.mean(2, keepdims=True) / 110).clip(0)).clip(0) * fade
+art = f'<image width="761" height="440" href="{uri(Image.fromarray(im.clip(0, 255).astype("uint8")), 82)}"/>'
+panel('privacy', 'Privacy Screen', ['A small Mac app. Your eyes average', 'the noise away. A screenshot keeps it.'],
+      [('Runs on', 'macOS 14 or later'), ('Written in', 'Swift and Metal')], art, 440, 'translate(519 0)', 'translate(-96 222) scale(.95)', 740)
+Path('lattice.jpg').unlink(missing_ok=True)
